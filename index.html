@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curva · Funções do 9.º ano</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6fb;color:#232342;font:16px system-ui}header{background:white;border-bottom:1px solid #dedfeb}main,nav{width:min(1120px,93%);margin:auto}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}nav{height:74px}strong{font-size:25px;letter-spacing:-1px}strong i{background:#5846dc;color:white;border-radius:12px;padding:4px 10px;margin-right:8px}button{font:600 15px system-ui;color:inherit;background:white;border:1px solid #dedfeb;border-radius:12px;padding:11px 17px;cursor:pointer}button:hover{border-color:#6454df}button.on,.primary{background:#5645d8;color:white;border-color:transparent}nav button{border:none}nav button.on{background:#eeebff;color:#5040c9}main{padding:34px 0}small{font-size:12px;font-weight:750;letter-spacing:1.6px;color:#604acb}h1{font-size:clamp(30px,4vw,44px);letter-spacing:-1.6px;margin:5px 0 20px}#types{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:20px}#types button{display:flex;align-items:center;gap:10px}section,aside,article{background:white;border:1px solid #e1e1ee;border-radius:21px;padding:23px;box-shadow:0 4px 12px #28225204}#layout{display:grid;grid-template-columns:1.8fr 1fr;gap:18px}h2{font-size:19px;margin:0}#plot{width:100%;display:block;touch-action:none;cursor:crosshair;margin:14px 0}#zoom button{padding:5px 11px;font-size:18px}p{line-height:1.55;color:#555671;margin:8px 0}#formula{background:#efedff;color:#513bcc;text-align:center;padding:17px;border-radius:13px;font:italic bold 30px Georgia;margin:17px 0}input{width:100%;accent-color:#5945de;margin:14px 0 20px;cursor:pointer}output{background:#eeecff;padding:4px 10px;border-radius:8px;color:#513ccb;font-weight:bold}#point{color:#ac391d;background:#fff0e8}#x{accent-color:#e35a32}.tip{background:#fff5da;padding:15px;border-radius:13px;line-height:1.5;color:#664719;font-size:15px}table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}td,th{padding:7px 1px;border:1px solid #e4e4ef}th{background:#f4f3fc}.marked{background:#ffe5d9}article{max-width:740px;margin:auto}article button{margin:7px 6px 6px 0}#feedback{margin:16px 0}#calc{font-weight:600;color:#aa391b}#hint{font-size:14px} @media(max-width:800px){#layout{grid-template-columns:1fr}section,aside{padding:14px}button{font-size:13px;padding:10px}#types button{gap:4px}strong{font-size:20px}main{padding:20px 0}#types{gap:5px}#types svg{display:none}td{font-size:12px}}
+#tabs,.actions,.fields{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:15px 0}
+#tabs{justify-content:center}#sheet{max-width:920px}#sheet button{margin:0}
+.exercise{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}
+.exercise svg{width:100%;background:#fafaff;border-radius:14px}
+.exercise h3{margin:12px 0}.fields input{width:72px;margin:0;padding:9px;border:1px solid #acabc7;border-radius:8px;font:inherit;text-align:center}
+select{max-width:100%;padding:9px;border:1px solid #cdcaed;background:white;border-radius:9px;color:inherit;font:inherit}
+#response{line-height:1.55;border-radius:12px;padding:12px;background:#f0edff}#response:empty{display:none}
+#sheet .row{flex-wrap:wrap}#sheet .primary:disabled{opacity:.5}
+@media(max-width:720px){.exercise{display:flex;flex-direction:column;align-items:stretch;gap:5px}.exercise svg{max-height:270px}#tabs button{padding:9px}#sheet{padding:14px}}
+</style>
+<header><nav><strong><i>ƒ</i>Curva</strong><div><button id="explore" class="on">Explorar</button> <button id="practice">Praticar</button></div></nav></header>
+<main><small>MATEMÁTICA · 9.º ANO</small><h1 id="heading">Explora as funções</h1>
+<div id="lab"><div id="types"></div>
+<div id="layout"><section><div class="row"><h2>Gráfico interativo</h2><div id="zoom"><button aria-label="Reduzir" id="minus">−</button> <button aria-label="Ampliar" id="plus">+</button> <button aria-label="Repor valores" title="Repor valores" id="reset">↺</button></div></div>
+<svg id="plot" viewBox="0 0 600 360" role="img"></svg>
+<table aria-label="Tabela de valores" id="values"></table><p id="hint">Toca no gráfico ou arrasta o ponto laranja para escolher x.</p></section>
+<aside><h2 id="family"></h2><div id="formula"></div>
+<label class="row" for="a"><b id="param"></b><output id="av"></output></label><input id="a" type="range" min="-6" max="6" step=".5">
+<div id="extra"><label class="row" for="b">Ordenada na origem · b<output id="bv"></output></label><input type="range" min="-4" max="4" id="b"></div>
+<label class="row" for="x"><b>Valor de x</b><output id="point"></output></label><input type="range" min="-4" max="4" step=".5" id="x">
+<div id="calc"></div><p id="desc"></p><div class="tip"><b>Experimenta</b><div id="task"></div></div></aside></div></div>
+<div id="work" hidden><div id="tabs"><button>Interseções</button><button>Determinar funções</button><button>Escolha múltipla</button></div><article id="sheet"></article><article id="quiz"  hidden aria-live="polite"></article></div></main>
+<script>
+const el=id=>document.getElementById(id),A=el('a'),B=el('b'),X=el('x'),plot=el('plot')
+let mode=0,scale=36
+const fmt=n=>Number(n.toFixed(2)).toString().replace('.',',').replace('-','−')
+const names=['Quadrática','Proporcionalidade inversa','Afim','Linear']
+names.forEach((name,i)=>{
+let btn=document.createElement('button')
+btn.innerHTML='<svg width="24" height="22" viewBox="0 0 24 22"><path stroke="currentColor" fill="none" stroke-width="2.3" d="'+['M2 2 Q12 38 22 2','M2 13 Q9 13 9 21 M15 1 Q15 9 22 9','M2 19 L22 3','M2 21 L22 1'][i]+'"/></svg>'+name
+btn.onclick=()=>start(i);el('types').append(btn)})
+function start(i){
+mode=i;scale=36;A.value=[1,4,1,2][i];B.value=i===3?0:1;X.value=2
+Array.from(el('types').children).forEach((btn,j)=>{btn.classList.toggle('on',i===j);btn.setAttribute('aria-pressed',i===j)})
+el('extra').hidden=i!==2
+el('family').textContent=['Função quadrática','Proporcionalidade inversa','Função afim','Função linear'][i]
+el('param').textContent=['Coeficiente a','Constante k','Declive a','Declive a'][i]
+draw()}
+function draw(){
+let a=+A.value,b=+B.value,x=+X.value
+const f=t=>mode===0?a*t*t:mode===1?a/t:a*t+b
+let y=f(x),defined=Number.isFinite(y),coef=a===1?'':a===-1?'−':fmt(a),term=b?(b>0?' + ':' − ')+fmt(Math.abs(b)):''
+el('av').textContent=fmt(a);el('bv').textContent=fmt(b)
+el('point').textContent='x = '+fmt(x)
+el('formula').textContent='f(x) = '+[a?coef+'x²':'0',fmt(a)+' / x',a?coef+'x'+term:fmt(b)][Math.min(mode,2)]
+let t=x<0?'('+fmt(x)+')':fmt(x)
+el('calc').textContent=defined?'f('+fmt(x)+') = '+[fmt(a)+' × '+t+'²',fmt(a)+' / '+t,fmt(a)+' × '+t+term][Math.min(mode,2)]+(Math.abs(y-Number(y.toFixed(2)))>1e-8?' ≈ ':' = ')+fmt(y):'f(0) não existe. Não podes dividir por zero.'
+el('desc').textContent=[a?'A parábola abre para '+(a>0?'cima':'baixo')+'. Quanto maior for |a|, mais estreita fica.':'Com a = 0, a função é constante e deixa de ser quadrática.',a?'O produto x × f(x) é sempre '+fmt(a)+'. O gráfico é uma hipérbole.':'Com k = 0, já não há proporcionalidade inversa. Mantemos x ≠ 0.', 'A reta passa por (0, '+fmt(b)+'). '+(a?'Quando x aumenta uma unidade, f(x) '+(a>0?'aumenta ':'diminui ')+fmt(Math.abs(a))+'.':'A função é constante.'),'A função linear f(x) = ax é uma função afim com b = 0. A reta passa sempre pela origem (0, 0). Para x ≠ 0, f(x)/x = '+fmt(a)+'.'][mode]
+el('task').textContent=['Compara x = 2 e x = −2. Porque têm a mesma imagem? Eleva cada valor ao quadrado.','Escolhe k = 6. Passa de x = 1 para x = 2. O que acontece à imagem quando duplicas x?','Mantém o declive e altera b. Observa onde a reta corta o eixo vertical.','Escolhe a = 2. Compara f(1) e f(3). Agora muda o sinal de a. Que ponto fica fixo?'][mode]
+let s=scale,u=z=>300+s*z,v=z=>180-s*z,step=s<14?5:s<30?2:1
+let svg='',line=(x1,y1,x2,y2,c)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'"/>',label=(x,y,n)=>'<text x="'+x+'" y="'+y+'" font-size="15" text-anchor="middle" fill="#575774">'+n+'</text>'
+for(let j=-Math.floor(296/s/step)*step;j*s<297;j+=step){
+svg+=line(u(j),0,u(j),360,j?'#e7e7f2':'#737491')+line(0,v(j),600,v(j),j?'#e7e7f2':'#737491')
+if(j&&u(j)<579)svg+=label(u(j),199,fmt(j))
+if(v(j)>21&&v(j)<350)svg+=label(282,v(j)+5,fmt(j))}
+svg+=label(592,171,'x')+label(314,14,'y')
+let d='',pen=false
+for(let i=0;i<=1200;i++){let z=(i-600)/2/s,h=v(f(z));if(!isFinite(h)||Math.abs(h)>3000){pen=false;continue}
+d+=(pen?'L':'M')+i/2+' '+h.toFixed(2);pen=true}
+svg+='<path d="'+d+'" stroke="#6146e8" fill="none" stroke-width="4"/>'
+if(mode===1&&a===0)svg+='<circle cx=300 cy=180 r=5 stroke=#6146e8 fill=white stroke-width=2/>'
+if(defined){
+let l=u(x),h=v(y),c='#ed5b30'
+if(h>=8&&h<=352&&l>=8&&l<=592){
+let tx=Math.min(490,Math.max(3,l+12)),ty=h<48?h+15:h-43
+svg+='<g stroke-dasharray="5 4">'+line(l,180,l,h,c)+line(300,h,l,h,c)+'</g><circle cx="'+l+'" cy="'+h+'" r="8" fill="'+c+'" stroke="white" stroke-width="3"/><rect x="'+tx+'" y="'+ty+'" width="106" height="31" rx="8" fill="#ffebe2"/>'+label(tx+53,ty+21,'('+fmt(x)+' ; '+fmt(y)+')')
+}else svg+=label(300,326,'Ponto fora da vista. Usa − para reduzir.')}
+plot.innerHTML=svg;plot.setAttribute('aria-label',el('formula').textContent+' . '+el('calc').textContent)
+let xs=[...new Set([-3,-2,-1,0,1,2,3,x])].sort((a,b)=>a-b)
+el('values').innerHTML=['x','f(x)'].map((name,i)=>'<tr><th>'+name+'</th>'+xs.map(z=>'<td class="'+(z===x?'marked':'')+'">'+(i?(isFinite(f(z))?(Math.abs(f(z)-Number(f(z).toFixed(2)))>1e-8?'≈':'')+fmt(f(z)):'—'):fmt(z))+'</td>').join('')+'</tr>').join('')
+}
+for(let e of [A,B,X])e.oninput=draw
+function move(e){X.value=(e.clientX-plot.getBoundingClientRect().left-plot.clientWidth/2)*600/plot.clientWidth/scale;draw()}
+plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);move(e)}
+plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))move(e)}
+el('plus').onclick=()=>{scale=Math.min(72,scale*2);draw()}
+el('minus').onclick=()=>{scale=Math.max(1.125,scale/2);draw()}
+el('reset').onclick=()=>start(mode)
+start(0)
+const questions=[
+['Se f(x) = 2x², quanto vale f(−3)?',['−18','18','36'],1,'(−3)² = 9. Multiplica 9 por 2 para obter 18.'],
+['Que parábola abre para baixo?',['y = 3x²','y = 0,5x²','y = −2x²'],2,'O coeficiente de x² é negativo em y = −2x².'],
+['Qual é a parábola mais estreita?',['y = 4x²','y = −2x²','y = x²'],0,'O maior valor absoluto do coeficiente é 4.'],
+['Um retângulo tem área constante de 24 cm². Se a base medir 6 cm, qual é a altura?',['18 cm','4 cm','144 cm'],1,'Base × altura = 24. A altura é 24 ÷ 6 = 4 cm.'],
+['Se f(x) = 8/x, o que acontece a f(x) quando duplicas um x positivo?',['Duplica','Não muda','Fica reduzida a metade'],2,'8/(2x) é metade de 8/x. Por exemplo, f(1) = 8 e f(2) = 4.'],
+['O gráfico de y = k/x passa por (3, 5). Quanto vale k?',['15','8','2'],0,'Multiplica as coordenadas. k = 3 × 5 = 15.'],
+['Em que ponto y = 2x − 3 corta o eixo vertical?',['(2, 0)','(0, −3)','(0, 2)'],1,'No eixo vertical, x = 0. Logo, y = 2 × 0 − 3 = −3.'],
+['Um táxi cobra 3 € à partida e 2 € por quilómetro. Quanto custam 5 km?',['10 €','15 €','13 €'],2,'O custo em euros é dado por 2x + 3. Para 5 km, são 10 + 3 = 13 €.']]
+let n=0,score=0,q=el('quiz')
+function ask(){
+if(n===questions.length){q.innerHTML='<h2>Acertaste em '+score+' de '+n+' perguntas.</h2><button class="primary">Voltar a praticar</button>';q.querySelector('button').onclick=()=>{n=score=0;ask()};return}
+let [title,options,key,why]=questions[n]
+q.innerHTML='<small>PERGUNTA '+(n+1)+' DE 8</small><h3>'+title+'</h3>'+options.map(o=>'<button>'+o+'</button>').join('')+'<div id="feedback"></div>'
+q.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
+q.querySelectorAll('button').forEach((b,j)=>{b.disabled=true;if(j===key)b.style.background='#cdf5dc'})
+score+=Number(i===key)
+el('feedback').innerHTML='<b>'+(i===key?'Muito bem!':'A resposta certa é '+options[key]+'.')+'</b><p>'+why+'</p><button class="primary">'+(n===7?'Ver resultado':'Seguinte →')+'</button>'
+el('feedback').querySelector('button').onclick=()=>{n++;ask()}})}
+ask()
+for(let id of ['practice','explore'])el(id).onclick=()=>{let p=id==='practice';el("work").hidden=!p;el('lab').hidden=p;el('heading').textContent=p?'Testa os teus conhecimentos':'Explora as funções';el('practice').classList.toggle('on',p);el('explore').classList.toggle('on',!p)}
+const intersections=[
+['Linear e afim','2x','−x + 3',x=>2*x,x=>3-x,[[1,2]],'2x = −x + 3 ⇒ 3x = 3 ⇒ x = 1. Substitui em f para obter y = 2 × 1 = 2.'],
+['Duas retas afins','x − 1','−2x − 4',x=>x-1,x=>-2*x-4,[[-1,-2]],'x − 1 = −2x − 4 ⇒ 3x = −3 ⇒ x = −1. Logo, y = −1 − 1 = −2.'],
+['Linear e quadrática','2x','x²',x=>2*x,x=>x*x,[[0,0],[2,4]],'2x = x² ⇒ x(x − 2) = 0. Portanto, x = 0 ou x = 2. Usa y = 2x para obter 0 e 4.'],
+['Quadrática e afim','x²','x + 2',x=>x*x,x=>x+2,[[-1,1],[2,4]],'x² − x − 2 = 0 ⇒ (x + 1)(x − 2) = 0. Para x = −1 e x = 2, a reta dá y = 1 e y = 4.'],
+['Linear e proporcionalidade inversa','x','4/x',x=>x,x=>4/x,[[-2,-2],[2,2]],'Com x ≠ 0, x = 4/x ⇒ x² = 4 ⇒ x = −2 ou x = 2. Como y = x, as coordenadas são iguais.'],
+['Afim e proporcionalidade inversa','x + 1','2/x',x=>x+1,x=>2/x,[[-2,-1],[1,2]],'Com x ≠ 0, x² + x − 2 = 0 ⇒ (x + 2)(x − 1) = 0. Substitui −2 e 1 em y = x + 1.'],
+['Reta tangente à parábola','x²','2x − 1',x=>x*x,x=>2*x-1,[[1,1]],'x² − 2x + 1 = 0 ⇒ (x − 1)² = 0. A única solução é x = 1 e y = 1.'],
+['Retas paralelas','2x + 1','2x − 2',x=>2*x+1,x=>2*x-2,[],'Se 2x + 1 = 2x − 2, então 1 = −2, o que é impossível. As retas têm o mesmo declive e ordenadas na origem diferentes.']
+]
+const models=[
+['Linear','ax',[[2,4]],[2],'2x',x=>2*x,'4 = 2a ⇒ a = 4/2 = 2.'],
+['Linear','ax',[[-2,3]],[-1.5],'−1,5x',x=>-1.5*x,'3 = −2a ⇒ a = 3/(−2) = −1,5.'],
+['Afim','ax + b',[[0,2],[2,-2]],[-2,2],'−2x + 2',x=>2-2*x,'Quando x = 0, y = b = 2. Depois, −2 = 2a + 2 ⇒ a = −2.'],
+['Afim','ax + b',[[-2,-2],[2,4]],[1.5,1],'1,5x + 1',x=>1.5*x+1,'a = (4 − (−2))/(2 − (−2)) = 6/4 = 1,5. Agora 4 = 1,5 × 2 + b ⇒ b = 1.'],
+['Quadrática','ax²',[[2,-4]],[-1],'−x²',x=>-x*x,'−4 = a × 2² ⇒ −4 = 4a ⇒ a = −1.'],
+['Quadrática','ax²',[[-2,2]],[.5],'0,5x²',x=>.5*x*x,'2 = a × (−2)² ⇒ a = 2/4 = 0,5.'],
+['Proporcionalidade inversa','k/x',[[3,2]],[6],'6/x',x=>6/x,'2 = k/3 ⇒ k = 2 × 3 = 6.'],
+['Proporcionalidade inversa','k/x',[[-2,2]],[-4],'−4/x',x=>-4/x,'2 = k/(−2) ⇒ k = 2 × (−2) = −4.']
+]
+const coord=pair=>'('+pair.map(fmt).join(' ; ')+')'
+function chart(curves,points){
+let html='<svg viewBox="0 0 360 360" role="img" aria-label="Plano cartesiano de menos cinco a cinco">',pos=x=>180+x*32
+for(let j=-5;j<=5;j++){
+let t=pos(j)
+html+='<path d="M'+t+' 8V352 M8 '+t+'H352" stroke="'+(j?'#e1e2ee':'#646485')+'"/>'
+if(j)html+='<g font-size="12" fill="#525375" text-anchor="middle"><text x="'+t+'" y="196">'+fmt(j)+'</text><text x="167" y="'+(pos(-j)+4)+'">'+fmt(j)+'</text></g>'
+}
+html+='<text x="347" y="174">x</text><text x="188" y="13">y</text>'
+curves.forEach((f,i)=>{
+let path='',move=true
+for(let j=-360;j<=360;j++){
+let x=j/64,y=f(x)
+if(!isFinite(y)||Math.abs(y)>7){move=true;continue}
+path+=(move?'M':'L')+pos(x)+' '+pos(-y).toFixed(2);move=false}
+html+='<path d="'+path+'" stroke="'+(i?'#00786e':'#5945de')+'" '+(i?'stroke-dasharray="7 4"':'')+' stroke-width="3" fill="none"/>'
+})
+for(let [x,y] of points)html+='<circle cx="'+pos(x)+'" cy="'+pos(-y)+'" r="6" fill="#df502c" stroke="white" stroke-width="2"/>'
+return html+'</svg>'}
+let tab=0,ix=[0,0]
+const sheet=el('sheet'),tabs=el('tabs').querySelectorAll('button')
+function choose(i){
+tab=i;tabs.forEach((btn,j)=>btn.classList.toggle('on',j===i))
+sheet.hidden=i===2;q.hidden=i!==2
+if(i!==2)exercise()}
+tabs.forEach((btn,i)=>btn.onclick=()=>choose(i))
+function exercise(){
+const model=tab===1,list=model?models:intersections,index=ix[tab],item=list[index],points=model?item[2]:item[5],solution=model?'f(x) = '+item[4]:points.map(coord).join(' e ')||'Sem interseção'
+const graph=show=>model?chart(show?[item[5]]:[],points):chart([item[3],item[4]],show?points:[])
+const field=name=>'<label>'+name+' = <input autocomplete="off" type="text" aria-label="'+name+'" placeholder="?"></label>'
+sheet.innerHTML='<div class="row"><small>EXERCÍCIO '+(index+1)+' DE '+list.length+'</small><select aria-label="Escolher exercício" id="pick">'+list.map((v,i)=>'<option '+(i===index?'selected':'')+'>'+(i+1)+' · '+v[0]+'</option>').join('')+'</select></div><div class="exercise"><div id="chart">'+graph(false)+'</div><div><h3>'+(model?'Determina a expressão de f.':'Onde se intersectam os gráficos?')+'</h3>'+
+(model?'<b>f(x) = '+item[1]+'</b><p>O gráfico passa por '+points.map(coord).join(' e ')+'.</p><div class="fields">'+field(item[1]==='k/x'?'k':'a')+(item[3].length===2?field('b'):'')+'</div>':'<b style="color:#5945de">f(x) = '+item[1]+'</b> &nbsp; <b style="color:#00786e">g(x) = '+item[2]+'</b><p>Quantos pontos têm em comum?</p><select id="count" aria-label="Número de pontos"><option value="">Escolhe…</option><option>0</option><option>1</option><option>2</option></select><div id="pairs"></div>')+
+'<div class="actions"><button class="primary" id="check">Verificar</button><button id="hintBtn">Pista</button><button id="solve">Ver resolução</button></div><div id="response" aria-live="polite"></div><div class="actions"><button id="advance">'+(index===list.length-1?'Voltar ao início':'Seguinte →')+'</button></div></div></div>'
+el('pick').onchange=e=>{ix[tab]=e.target.selectedIndex;exercise()}
+el('advance').onclick=()=>{ix[tab]=(index+1)%list.length;exercise()}
+let out=el('response')
+if(!model)el('count').onchange=()=>{
+el('pairs').innerHTML=Array.from({length:+el('count').value},(_,i)=>'<div class="fields">'+field('x'+['₁','₂'][i])+field('y'+['₁','₂'][i])+'</div>').join('')
+out.textContent='';el('chart').innerHTML=graph(false)}
+function reveal(ok){out.innerHTML='<b>'+(ok?'Muito bem! ':'')+solution+'</b><p>'+item[6]+'</p>';el('chart').innerHTML=graph(true)}
+el('solve').onclick=()=>reveal(false)
+el('hintBtn').onclick=()=>out.textContent=model?(item[3].length===2?'Calcula o declive dividindo a variação de y pela variação de x. Depois usa b = y − ax.':'Substitui x e f(x) pelas coordenadas do ponto e isola a incógnita.'):'Iguala as expressões de f e g. Para cada solução x, calcula y = f(x).'
+el('check').onclick=()=>{
+if(!model&&(el('count').value===''||+el('count').value!==points.length)){out.textContent='Revê o número de pontos em comum. Conta também os pontos onde os gráficos apenas se tocam.';return}
+let nums=Array.from(sheet.querySelectorAll('input'),e=>{let v=e.value.trim().replace(',','.').replace('−','-');return /^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(v)?Number(v):NaN})
+if(nums.some(isNaN)){out.textContent='Preenche todos os campos com números. Podes usar vírgula decimal.';return}
+let ok=model?item[3].every((v,i)=>v===nums[i]):points.every(([x,y])=>nums.some((v,i)=>i%2===0&&v===x&&nums[i+1]===y))
+if(ok)reveal(true);else out.textContent=model?'Substitui as coordenadas na expressão e verifica os coeficientes.':'Verifica se cada ponto pertence aos dois gráficos. As imagens têm de ser iguais.'}
+}
+choose(0)
+</script></html>
